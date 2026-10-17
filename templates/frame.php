@@ -24,6 +24,8 @@ declare(strict_types=1);
  * - Stylesheets are loaded with crossorigin="anonymous": CORS requests without cookies,
  *   independent of a Cross-Origin-Resource-Policy header on the asset responses.
  * - The visible texts are set by reader/i18n.mjs.
+ * - The text boxes start hidden. The state of the box and the body class "noBoxes" must
+ *   agree.
  *
  * @var string $lang       Document language ('en' or 'da').
  * @var string $assetBase  Absolute asset base URL of the bundle (ends with "/").
@@ -44,14 +46,14 @@ $e = static fn(string $s): string => \htmlspecialchars($s, \ENT_QUOTES | \ENT_SU
 <link rel="stylesheet" crossorigin="anonymous" href="<?= $e($assetBase) ?>reader/reader.css">
 <script type="module" src="<?= $e($assetBase) ?>reader/reader.mjs"></script>
 </head>
-<body>
+<body class="noBoxes">
 <div id="toolbar" hidden>
 	<button type="button" id="btnPrev">&#8249;</button>
 	<span id="pageInfo">&ndash;</span>
 	<button type="button" id="btnNext">&#8250;</button>
 	<button type="button" id="btnZoomOut">&minus;</button>
 	<button type="button" id="btnZoomIn">+</button>
-	<label><input type="checkbox" id="chkBoxes" checked> <span id="lblBoxes"></span></label>
+	<label><input type="checkbox" id="chkBoxes"> <span id="lblBoxes"></span></label>
 	<span id="status" role="status"></span>
 </div>
 <div id="viewerContainer" hidden><div id="viewer" class="pdfViewer"></div></div>

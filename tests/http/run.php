@@ -108,6 +108,12 @@ try {
 		same(1, \preg_match('#<html lang="da">#', $r['body']));
 	});
 
+	check('The frame document starts with the text boxes hidden and their box unchecked', function () use ($server, $frame): void {
+		$r = $server->request('GET', $frame);
+		same(1, \substr_count($r['body'], '<body class="noBoxes">'), 'body hides the boxes');
+		same(1, \substr_count($r['body'], '<input type="checkbox" id="chkBoxes">'), 'box unchecked');
+	});
+
 	check('HEAD on the frame sends the headers without a body', function () use ($server, $frame, $header): void {
 		$get = $server->request('GET', $frame);
 		$head = $server->request('HEAD', $frame);

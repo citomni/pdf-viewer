@@ -104,8 +104,8 @@ At least the current Chromium; also iOS Safari when an app has `webkit` enabled.
    user password (`password_required`); JavaScript actions (nothing runs); HTML and script
    strings in the text (shown as text); 150 pages; more than `max_pages`
    (`too_large`); an image above `max_pdf_image_pixels` (`too_large` on that page);
-   JPEG with EXIF orientation; PNG. Check the text, the OCR results and that the boxes sit
-   on the displayed content.
+   JPEG with EXIF orientation; PNG. Check the text, the OCR results and, with Boxes ticked
+   (off by default), that the boxes sit on the displayed content.
 2. **Nothing leaves the app.** Zero CSP violations and zero storage attempts in the
    `diagnostics` events; zero requests from the frame or its workers to other hosts in the
    browser's network log (workers included). The frame's CSP must not need a new source;
@@ -133,6 +133,8 @@ At least the current Chromium; also iOS Safari when an app has `webkit` enabled.
    fetched again by the frame. With `preload` `never` the same documents still work.
 8. **Lifecycle.** Cancel during OCR (frame removed, no late events); open a second
    document while the first runs; a frame URL with an old bundle key (`unavailable`).
+9. **Frame width.** Make the frame narrower and wider: a PDF that was not zoomed fits the
+   new width, with the boxes on the content; after a zoom it keeps the zoom.
 
 The isolation tests in [security.md](security.md#test-results) (A, W and B) ran in a
 separate harness and are not part of this package. Re-run them before enabling another

@@ -578,6 +578,20 @@ function setupPdfViewer(lib, viewerLib, pdf) {
 		updatePageInfo(pageNumber);
 		progress('view', { page: pageNumber });
 	});
+	// The page fills the width until the user zooms, which leaves a numeric scale value. A new
+	// frame width fits it again, at most once per animation frame; a hidden frame has width 0
+	// and keeps its scale.
+	let refit = 0;
+	new ResizeObserver(() => {
+		if (refit === 0) {
+			refit = requestAnimationFrame(() => {
+				refit = 0;
+				if (!state.closed && viewer.currentScaleValue === 'page-width' && els.viewerContainer.clientWidth > 0) {
+					viewer.currentScaleValue = 'page-width';
+				}
+			});
+		}
+	}).observe(els.viewerContainer);
 	viewer.setDocument(pdf);
 	linkService.setDocument(pdf, null);
 	state.viewer = viewer;
