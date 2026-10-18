@@ -29,19 +29,19 @@ namespace CitOmni\PdfViewer\Constant;
  *   frame template changes, so the immutable asset responses never go stale.
  *
  * Notes:
- * - 308 files, 22296448 bytes.
+ * - 308 files, 22296763 bytes.
  * - The pdf-viewer:verify command re-hashes the installed files against FILES.
  */
 final class Bundle {
 
 	/** Bundle key: first 12 hex characters of SHA-256 over the version list. */
-	public const string KEY = 'ad9ed878eb19';
+	public const string KEY = '3eb38c1da491';
 
 	/** OCR languages whose language data is in the bundle. */
 	public const array OCR_LANGUAGES = ['dan', 'eng'];
 
 	/** Total size of the files in bytes. */
-	public const int BYTES = 22296448;
+	public const int BYTES = 22296763;
 
 	/**
 	 * Files: path below assets/ => [bytes, sha256].
@@ -50,7 +50,7 @@ final class Bundle {
 	 */
 	public const array FILES = [
 		'host/pdf-viewer.css' => [541, 'ba5c44765aac1087b14585087d25042bf0e943a193665d859a830a7078bf7960'],
-		'host/pdf-viewer.mjs' => [21842, '8521682d0e1d556f2a102d32efe269fa29d0014a322dadb0710dd8322eb65cdc'],
+		'host/pdf-viewer.mjs' => [22157, 'ba8f8299cebd8ee390ff9e16a174b96dc7345b573af0049daeae922ffbdb6e82'],
 		'host/preload.mjs' => [4577, '0b6add587b099aaeceb56f8acbb2b827f12731261c5b34ab49aa9067b5b084c5'],
 		'host/validate.mjs' => [7306, '3d1ae780065d46c274f4183b26b341a096a8415404e5bf6992fa2c79fb22af40'],
 		'reader/compat.mjs' => [5157, '6e3b047e967296a00347dedd21988e4b2fa68def931d71ef8149579581531cb4'],

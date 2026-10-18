@@ -26,6 +26,9 @@
  *   untrusted data and must only be shown with textContent/value.
  * - The host owns the final timeout and cancellation: cancel() sends 'cancel', closes the
  *   port and removes the frame without waiting for a reply, and reports the result itself.
+ * - The inactivity timeout applies only while the frame works: from 'connect' and from a
+ *   'busy' progress until the next 'idle'. A frame that reported 'idle' may stay silent for
+ *   as long as the document is shown, also after a later 'rendered', 'view' or 'diag'.
  *
  * Events (CustomEvent detail):
  * - 'state'       {session, docId, state: 'pending'|'open'|'closed', readyMs?, reason?}
@@ -340,6 +343,7 @@ export class PdfViewerHost extends EventTarget {
 			opensSent: 0,
 			pendingOcr: null,
 			textReceived: false,
+			idle: false,
 		};
 		const iframe = document.createElement('iframe');
 		iframe.setAttribute('sandbox', 'allow-scripts');
@@ -540,7 +544,7 @@ export class PdfViewerHost extends EventTarget {
 
 	#armOpenTimer(s) {
 		clearTimeout(s.timers.inactivity);
-		s.timers.inactivity = setTimeout(() => this.#timeout(s, 'inactivity'), this.#config.timeouts.inactivityMs);
+		s.timers.inactivity = s.idle ? null : setTimeout(() => this.#timeout(s, 'inactivity'), this.#config.timeouts.inactivityMs);
 		if (!s.timers.open && !s.textReceived) {
 			s.timers.open = setTimeout(() => this.#timeout(s, 'open'), this.#config.timeouts.openMs);
 		}
@@ -563,6 +567,9 @@ export class PdfViewerHost extends EventTarget {
 			this.stats.invalidMessages++;
 			return;
 		}
+		if (msg.type === 'progress' && (msg.stage === 'idle' || msg.stage === 'busy')) {
+			s.idle = msg.stage === 'idle';
+		}
 		this.#armOpenTimer(s);
 		if (msg.type === 'progress') {
 			if (msg.stage === 'diag') {
@@ -573,9 +580,6 @@ export class PdfViewerHost extends EventTarget {
 				s.numPages = msg.numPages;
 			} else if (msg.stage === 'view' && msg.page) {
 				s.currentPage = msg.page;
-			} else if (msg.stage === 'idle') {
-				clearTimeout(s.timers.inactivity);
-				s.timers.inactivity = null;
 			}
 			const { type, jobId, ...rest } = msg;
 			this.#emit('progress', { session: s.id, docId: s.docId, ...rest });

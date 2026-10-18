@@ -169,7 +169,7 @@ defaults are the values the prototype was tested with.
 | Worker and OCR engine start | 20 s | `unsupported` at once if the engine aborts, otherwise `timeout`. |
 | Handshake | 10 s in the frame | Without a valid `connect` the frame refuses to work. |
 | Text | 20,000 items per page, 2,000 characters per item | The frame truncates; the host rejects more. |
-| Host timeouts | ready 15 s, start after load 5 s, inactivity 60 s, open until first text 180 s | The host removes the frame. |
+| Host timeouts | ready 15 s, start after load 5 s, inactivity 60 s while the frame works, open until first text 180 s | The host removes the frame. |
 
 
 ## Test results

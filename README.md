@@ -273,7 +273,7 @@ Baseline in `\CitOmni\PdfViewer\Boot\Registry::CFG_HTTP`; override in
 | `pdf_viewer.language` | `null` | Frame texts: `'en'`, `'da'`, or `null` to follow `locale.language` (when `en`/`da`, else `en`). |
 | `pdf_viewer.limits.*` | see Registry | File size (50 MiB), pages (1,000), image pixels (50 M), canvas pixels, OCR pixels and DPI (300), timeouts in the frame, text items per page. |
 | `pdf_viewer.usable_text.*` | 50 / 0.6 / 0.1 | When a text layer makes OCR unnecessary. |
-| `pdf_viewer.host.*` | 15 s / 5 s / 60 s / 180 s / 90 s | Host timeouts: ready, start after load, inactivity, open until first text, OCR of one page. |
+| `pdf_viewer.host.*` | 15 s / 5 s / 60 s / 180 s / 90 s | Host timeouts: ready, start after load, inactivity while the frame works, open until first text, OCR of one page. |
 | `pdf_viewer.ocr.languages` | `['dan', 'eng']` | Tesseract languages; a subset of the bundled data. |
 | `pdf_viewer.preload` | `'auto'` | Cache mitigation: the host pushes the large library files to each new frame from its own HTTP cache. `'auto'` = Chromium only, `'always'`, `'never'`. |
 | `pdf_viewer.engines` | `chromium: true`, `webkit: false`, `gecko: false` | Browser engines that get the reader. See [Browser support](#browser-support). |
@@ -365,7 +365,7 @@ node --test tests/js/*.test.mjs
 | `tests/http` | Frame and asset routes through the real CitOmni HTTP kernel in PHP's built-in server: headers, CSP, 404/405/304, HEAD, traversal attempts, mount path, case-insensitive routing, and the asset exemption with citomni/http's Fetch Metadata policy on (skipped with a citomni/http version without the policy). |
 | `tests/service` | `pdfViewer` service: URLs, origin, config mapping, fail-fast validation. |
 | `tests/verify` | `pdf-viewer:verify` through the real CLI kernel. |
-| `tests/js` | Protocol, host validation, text rule, stream-iteration shim, PDF.js worker build shape, engine policy, preload allowlist against the manifest (Node.js 22+). |
+| `tests/js` | Protocol, host validation, the host's inactivity timeout, text rule, stream-iteration shim, PDF.js worker build shape, engine policy, preload allowlist against the manifest (Node.js 22+). |
 
 Browser behaviour (rendering, OCR, decoders, isolation) needs real browsers; see
 [`docs/maintenance.md`](docs/maintenance.md) for the checks to repeat on every library
