@@ -16,12 +16,13 @@ declare(strict_types=1);
 namespace CitOmni\PdfViewer\Tests\Service;
 
 use CitOmni\PdfViewer\Constant\Bundle;
+use function CitOmni\PdfViewer\Tests\Support\autoload;
 use function CitOmni\PdfViewer\Tests\Support\check;
 use function CitOmni\PdfViewer\Tests\Support\finish;
 use function CitOmni\PdfViewer\Tests\Support\removeTree;
-use function CitOmni\PdfViewer\Tests\Support\requireVendor;
 use function CitOmni\PdfViewer\Tests\Support\runPhp;
 use function CitOmni\PdfViewer\Tests\Support\same;
+use function CitOmni\PdfViewer\Tests\Support\skipWithout;
 use function CitOmni\PdfViewer\Tests\Support\strictErrors;
 use function CitOmni\PdfViewer\Tests\Support\tempDir;
 use function CitOmni\PdfViewer\Tests\Support\writeApp;
@@ -31,7 +32,7 @@ use function CitOmni\PdfViewer\Tests\Support\writeApp;
  * origin from CITOMNI_PUBLIC_ROOT_URL, cfg.pdf_viewer mapping and the fail-fast checks.
  *
  * Each case runs tests/service/case.php in its own process with its own app root.
- * Needs `composer install` in the package root.
+ * Needs citomni/kernel and citomni/http in CITOMNI_TEST_VENDOR, and is skipped without them.
  *
  * Usage:
  *   php tests/service/run.php
@@ -43,7 +44,8 @@ if (\PHP_SAPI !== 'cli') {
 
 require \dirname(__DIR__) . '/support/fixtures.php';
 strictErrors();
-require requireVendor();
+skipWithout('citomni/kernel', 'citomni/http');
+autoload();
 
 $root = tempDir('service');
 $n = 0;

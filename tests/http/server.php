@@ -15,11 +15,14 @@ declare(strict_types=1);
 
 namespace CitOmni\PdfViewer\Tests\Http;
 
+use function CitOmni\PdfViewer\Tests\Support\autoload;
+
 /*
  * Built-in web server router for tests/http/run.php. Not a suite of its own.
  *
- * Every request runs the real CitOmni HTTP kernel (vendor/) for the application root
- * above the document root, with this package enabled as a provider (see writeApp()).
+ * Every request runs the real CitOmni HTTP kernel, loaded by autoload(), for the
+ * application root above the document root, with this package enabled as a provider
+ * (see writeApp()).
  *
  * Request headers (test settings):
  * - X-Test-Base: <path>   Mount path of the app, e.g. "/sub". CITOMNI_PUBLIC_ROOT_URL is
@@ -40,6 +43,7 @@ $base = (string)($_SERVER['HTTP_X_TEST_BASE'] ?? '');
 \define('CITOMNI_PUBLIC_ROOT_URL', 'http://' . $_SERVER['HTTP_HOST'] . $base);
 $_SERVER['SCRIPT_NAME'] = $base . '/index.php';
 
-require \dirname(__DIR__, 2) . '/vendor/autoload.php';
+require \dirname(__DIR__) . '/support/fixtures.php';
+autoload();
 
 \CitOmni\Http\Kernel::run($publicDir);

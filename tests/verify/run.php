@@ -16,12 +16,13 @@ declare(strict_types=1);
 namespace CitOmni\PdfViewer\Tests\Verify;
 
 use CitOmni\PdfViewer\Constant\Bundle;
+use function CitOmni\PdfViewer\Tests\Support\autoload;
 use function CitOmni\PdfViewer\Tests\Support\check;
 use function CitOmni\PdfViewer\Tests\Support\finish;
 use function CitOmni\PdfViewer\Tests\Support\removeTree;
-use function CitOmni\PdfViewer\Tests\Support\requireVendor;
 use function CitOmni\PdfViewer\Tests\Support\runPhp;
 use function CitOmni\PdfViewer\Tests\Support\same;
+use function CitOmni\PdfViewer\Tests\Support\skipWithout;
 use function CitOmni\PdfViewer\Tests\Support\strictErrors;
 use function CitOmni\PdfViewer\Tests\Support\tempDir;
 use function CitOmni\PdfViewer\Tests\Support\writeApp;
@@ -29,7 +30,7 @@ use function CitOmni\PdfViewer\Tests\Support\writeApp;
 /*
  * Suite for the pdf-viewer:verify command through the real CitOmni CLI kernel.
  *
- * Needs `composer install` in the package root (citomni/cli is a dev requirement).
+ * Needs citomni/kernel and citomni/cli in CITOMNI_TEST_VENDOR, and is skipped without them.
  *
  * Usage:
  *   php tests/verify/run.php
@@ -41,7 +42,8 @@ if (\PHP_SAPI !== 'cli') {
 
 require \dirname(__DIR__) . '/support/fixtures.php';
 strictErrors();
-require requireVendor();
+skipWithout('citomni/kernel', 'citomni/cli');
+autoload();
 
 $root = tempDir('verify');
 

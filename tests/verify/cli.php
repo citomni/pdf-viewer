@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace CitOmni\PdfViewer\Tests\Verify;
 
+use function CitOmni\PdfViewer\Tests\Support\autoload;
+
 /*
  * CLI entry point for tests/verify/run.php (like an app's bin/citomni). Not a suite.
  *
@@ -30,6 +32,7 @@ $appRoot = $argv[1];
 \define('CITOMNI_ENVIRONMENT', 'prod');
 \define('CITOMNI_APP_PATH', $appRoot);
 
-require \dirname(__DIR__, 2) . '/vendor/autoload.php';
+require \dirname(__DIR__) . '/support/fixtures.php';
+autoload();
 
 \CitOmni\Cli\Kernel::run($appRoot . '/config', ['bin/citomni', ...\array_slice($argv, 2)]);

@@ -19,13 +19,14 @@ use CitOmni\PdfViewer\Constant\Bundle;
 use CitOmni\PdfViewer\Constant\PackagePath;
 use CitOmni\PdfViewer\Controller\FrameController;
 use CitOmni\PdfViewer\Tests\Support\FixtureServer;
+use function CitOmni\PdfViewer\Tests\Support\autoload;
 use function CitOmni\PdfViewer\Tests\Support\check;
 use function CitOmni\PdfViewer\Tests\Support\finish;
 use function CitOmni\PdfViewer\Tests\Support\headerValues;
 use function CitOmni\PdfViewer\Tests\Support\removeTree;
-use function CitOmni\PdfViewer\Tests\Support\requireVendor;
 use function CitOmni\PdfViewer\Tests\Support\same;
 use function CitOmni\PdfViewer\Tests\Support\skip;
+use function CitOmni\PdfViewer\Tests\Support\skipWithout;
 use function CitOmni\PdfViewer\Tests\Support\strictErrors;
 use function CitOmni\PdfViewer\Tests\Support\tempDir;
 use function CitOmni\PdfViewer\Tests\Support\writeApp;
@@ -34,7 +35,7 @@ use function CitOmni\PdfViewer\Tests\Support\writeApp;
  * Integration suite for the frame and asset routes through the real CitOmni HTTP kernel
  * (router, error handler, this package as provider) in PHP's built-in web server.
  *
- * Needs `composer install` in the package root (citomni/kernel and citomni/http in vendor/).
+ * Needs citomni/kernel and citomni/http in CITOMNI_TEST_VENDOR, and is skipped without them.
  *
  * Usage:
  *   php tests/http/run.php
@@ -46,7 +47,8 @@ if (\PHP_SAPI !== 'cli') {
 
 require \dirname(__DIR__) . '/support/fixtures.php';
 strictErrors();
-require requireVendor();
+skipWithout('citomni/kernel', 'citomni/http');
+autoload();
 
 $key = Bundle::KEY;
 $frame = '/_pdf-viewer/frame/' . $key;

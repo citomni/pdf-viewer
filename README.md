@@ -354,10 +354,16 @@ Compatibility built in:
 ## Tests
 
 ```bash
-composer install            # citomni/kernel, citomni/http, citomni/cli in vendor/
 php tests/run.php           # all suites (each in its own process)
 node --test tests/js/*.test.mjs
 ```
+
+The package has no `vendor/`: only apps have one, so `composer install` never runs in the
+package. The `http`, `service` and `verify` suites load citomni/kernel, citomni/http and
+citomni/cli from the directory in `CITOMNI_TEST_VENDOR`, which holds packages as
+`<vendor>/<name>` like an app's `vendor/`, and are skipped without them. In an app that
+installs the package, `php tests/run.php citomni/pdf-viewer` runs the suites with the app's
+packages and sets the variable itself.
 
 | Suite | Covers |
 |---|---|

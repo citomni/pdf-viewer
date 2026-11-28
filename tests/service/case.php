@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace CitOmni\PdfViewer\Tests\Service;
 
+use function CitOmni\PdfViewer\Tests\Support\autoload;
+
 /*
  * One case of tests/service/run.php in its own process (constants can be defined once).
  * Not a suite of its own.
@@ -35,7 +37,8 @@ if (\PHP_SAPI !== 'cli') {
 \define('CITOMNI_APP_PATH', $appRoot);
 \define('CITOMNI_PUBLIC_ROOT_URL', $rootUrl);
 
-require \dirname(__DIR__, 2) . '/vendor/autoload.php';
+require \dirname(__DIR__) . '/support/fixtures.php';
+autoload();
 
 try {
 	$app = new \CitOmni\Kernel\App($appRoot . '/config', \CitOmni\Kernel\Mode::HTTP);

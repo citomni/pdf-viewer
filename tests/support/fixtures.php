@@ -22,8 +22,9 @@ declare(strict_types=1);
  *   behavior that only exists in a real request: status line, response headers, bodies.
  * - writeApp() creates a minimal CitOmni application root (config, public, var) that
  *   enables this package as a provider.
- * - requireVendor() points at the package's Composer autoloader; the integration suites
- *   run the real citomni/kernel, citomni/http and citomni/cli from vendor/.
+ * - autoload() loads this package from src/, and the real citomni/kernel, citomni/http and
+ *   citomni/cli from the directory in CITOMNI_TEST_VENDOR, for the integration suites and
+ *   their child processes. skipWithout() ends a suite as skipped when a package is missing.
  * - tempDir() and removeTree() manage per-run directories.
  */
 
@@ -108,18 +109,85 @@ function strictErrors(): void {
 
 
 /**
- * Path of the package's Composer autoloader; exits with a FAIL line when it is missing.
+ * End the suite as skipped unless every package it loads is in CITOMNI_TEST_VENDOR.
  *
- * @return string
+ * A package that is missing where the suite runs is no fault, so the suite reports one skip
+ * instead of failing every case. A suite calls this right after it requires this file,
+ * before its first case and before it starts a child process.
+ *
+ * Behavior:
+ * - Returns when CITOMNI_TEST_VENDOR holds every package as <vendor>/<name>.
+ * - Otherwise records one SKIP that names the missing packages and says why, prints the
+ *   summary line and exits 0.
+ *
+ * @param  string  ...$names  Composer names, such as citomni/http.
+ * @return void
  */
-function requireVendor(): string {
-	$autoload = PACKAGE_ROOT . '/vendor/autoload.php';
-	if (!\is_file($autoload)) {
-		\fwrite(\STDERR, "FAIL vendor/autoload.php is missing - run composer install in the package root\n");
-		\fwrite(\STDOUT, "0 passed, 1 failed\n");
-		exit(1);
+function skipWithout(string ...$names): void {
+	// getenv() returns false when the variable is unset; the cast makes that ''.
+	$vendor = (string)\getenv('CITOMNI_TEST_VENDOR');
+
+	$missing = [];
+	foreach ($names as $name) {
+		if ($vendor === '' || !\is_file($vendor . '/' . $name . '/composer.json')) {
+			$missing[] = $name;
+		}
 	}
-	return $autoload;
+
+	if ($missing === []) {
+		return;
+	}
+
+	$reason = $vendor === ''
+		? "set CITOMNI_TEST_VENDOR to a directory that holds the packages as <vendor>/<name>, such as an app's vendor/."
+		: 'not found in ' . $vendor . '.';
+
+	// The main script is the suite, so the name matches the runner's "== <suite>/<script>" heading.
+	$script = \get_included_files()[0];
+	skip(\basename(\dirname($script)) . '/' . \basename($script), 'Needs ' . \implode(', ', $missing) . '; ' . $reason);
+	finish();
+}
+
+
+/**
+ * Register the autoloader for this package and the CitOmni packages it runs on.
+ *
+ * Behavior:
+ * - Loads CitOmni\PdfViewer\ from the package's src/.
+ * - Loads citomni/kernel, citomni/http and citomni/cli only from the directory in
+ *   CITOMNI_TEST_VENDOR, which holds packages as <vendor>/<name>. A child process finds
+ *   them there too, because it inherits the variable.
+ *
+ * Notes:
+ * - Composer's autoloader is never loaded: only apps have a vendor/. Assumes that the
+ *   three packages need nothing beyond PSR-4 from their src/.
+ *
+ * @return void
+ */
+function autoload(): void {
+	$roots = ['CitOmni\\PdfViewer\\' => PACKAGE_ROOT . '/src/'];
+
+	// getenv() returns false when the variable is unset; the cast makes that ''.
+	$vendor = (string)\getenv('CITOMNI_TEST_VENDOR');
+	if ($vendor !== '') {
+		$roots += [
+			'CitOmni\\Kernel\\' => $vendor . '/citomni/kernel/src/',
+			'CitOmni\\Http\\'   => $vendor . '/citomni/http/src/',
+			'CitOmni\\Cli\\'    => $vendor . '/citomni/cli/src/',
+		];
+	}
+
+	\spl_autoload_register(static function (string $class) use ($roots): void {
+		foreach ($roots as $prefix => $dir) {
+			if (\str_starts_with($class, $prefix)) {
+				$file = $dir . \str_replace('\\', '/', \substr($class, \strlen($prefix))) . '.php';
+				if (\is_file($file)) {
+					require $file;
+				}
+				return;
+			}
+		}
+	});
 }
 
 
