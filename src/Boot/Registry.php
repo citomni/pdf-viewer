@@ -40,7 +40,7 @@ use CitOmni\PdfViewer\Service\PdfViewer;
  *   constants. Remapping the routes in the app is not supported.
  * - Enable by listing this class in /config/providers.php.
  */
-final class Registry {
+class Registry {
 
 	/**
 	 * Services available only in HTTP mode.
