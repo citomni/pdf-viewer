@@ -51,6 +51,8 @@ final class FrameController extends BaseController {
 	 *
 	 * @param  string  $bundle  Bundle key from the URL.
 	 * @return never
+	 * @throws \RuntimeException  When output is left that PHP cannot discard.
+	 * @see \CitOmni\Http\Service\Response::discardOutput()  When output cannot be discarded.
 	 */
 	public function frame(string $bundle): never {
 		if ($bundle !== Bundle::KEY) {

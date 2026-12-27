@@ -369,7 +369,7 @@ app's packages and sets the variable itself.
 | Suite | Covers |
 |---|---|
 | `tests/bundle` | Generated manifest current and matching the files; publishable paths; routes per depth; config baseline. No Composer needed. |
-| `tests/http` | Frame and asset routes through the real CitOmni HTTP kernel in PHP's built-in server: headers, CSP, 404/405/304, HEAD, traversal attempts, mount path, case-insensitive routing, an output buffer that PHP cannot remove, and the asset exemption with citomni/http's Fetch Metadata policy on (skipped with a citomni/http version without the policy). |
+| `tests/http` | Frame and asset routes through the real CitOmni HTTP kernel in PHP's built-in server: headers, CSP, 404/405/304, HEAD, traversal attempts, mount path, case-insensitive routing, output buffers that PHP cannot remove or empty, and the asset exemption with citomni/http's Fetch Metadata policy on (skipped with a citomni/http version without the policy). |
 | `tests/service` | `pdfViewer` service: URLs, origin, config mapping, fail-fast validation. |
 | `tests/verify` | `pdf-viewer:verify` through the real CLI kernel. |
 | `tests/js` | Protocol, host validation, the host's inactivity timeout, text rule, stream-iteration shim, PDF.js worker build shape, engine policy, preload allowlist against the manifest (Node.js 22+). |

@@ -27,8 +27,10 @@ use function CitOmni\PdfViewer\Tests\Support\autoload;
  * Request headers (test settings):
  * - X-Test-Base: <path>   Mount path of the app, e.g. "/sub". CITOMNI_PUBLIC_ROOT_URL is
  *                         http://<Host><path>; SCRIPT_NAME is <path>/index.php.
- * - X-Test-Buffer: 1      Start an output buffer that PHP cannot remove before the kernel,
- *                         as a php.ini setting or an extension can.
+ * - X-Test-Buffer: 1      Start an output buffer that PHP can neither remove nor empty before
+ *                         the kernel, as a php.ini setting or an extension can.
+ * - X-Test-Printed: <text>
+ *                         Print the text into that buffer.
  */
 
 if (\PHP_SAPI !== 'cli-server') {
@@ -49,8 +51,9 @@ require \dirname(__DIR__) . '/support/fixtures.php';
 autoload();
 
 if (isset($_SERVER['HTTP_X_TEST_BUFFER'])) {
-	\set_time_limit(2); // A request that goes on forever fails its case and does not hang the suite.
+	\set_time_limit(5); // A request that goes on forever fails its case and does not hang the suite.
 	\ob_start(null, 0, \PHP_OUTPUT_HANDLER_FLUSHABLE);
+	echo $_SERVER['HTTP_X_TEST_PRINTED'] ?? '';
 }
 
 \CitOmni\Http\Kernel::run($publicDir);

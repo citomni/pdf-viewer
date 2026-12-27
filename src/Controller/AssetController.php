@@ -75,7 +75,8 @@ final class AssetController extends BaseController {
 	 * @param  string  $bundle    Bundle key from the URL.
 	 * @param  string  ...$segments  Path segments below the asset base.
 	 * @return never
-	 * @throws \RuntimeException  When a listed file is missing or has another size on disk.
+	 * @throws \RuntimeException  When a listed file is missing or has another size on disk, or output is left that PHP cannot discard.
+	 * @see \CitOmni\Http\Service\Response::discardOutput()  When output cannot be discarded.
 	 */
 	public function asset(string $bundle, string ...$segments): never {
 		$path = \implode('/', $segments);

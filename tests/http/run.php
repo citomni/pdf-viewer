@@ -266,6 +266,16 @@ try {
 		same([], \glob($root . '/app/var/logs/http_err_*'), 'error logs');
 	});
 
+	check('Text that PHP cannot discard gives a 500 that no cache keeps, instead of a damaged frame or asset', function () use ($server, $assets, $frame, $header): void {
+		foreach ([$frame, $assets . 'reader/i18n.mjs'] as $target) {
+			$r = $server->request('GET', $target, ['X-Test-Buffer' => '1', 'X-Test-Printed' => 'Printed before the app.']);
+			same(500, $r['status'], $target);
+			same(true, \str_contains((string)$header($r, 'Cache-Control'), 'no-store'), $target . ': Cache-Control ' . $header($r, 'Cache-Control'));
+			same(null, $header($r, 'ETag'), $target);
+			same(false, \str_contains($r['body'], $server->request('GET', $target)['body']), $target . ': the answer holds the file');
+		}
+	});
+
 
 	// -- 3. Mount path and case-insensitive routing --------------------------------------
 
