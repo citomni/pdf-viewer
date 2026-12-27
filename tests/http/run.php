@@ -251,6 +251,21 @@ try {
 		same(false, \str_contains($server->request('GET', $frame . '?_perf=1')['body'], 'Execution time'));
 	});
 
+	check('An output buffer that PHP cannot remove changes neither the frame, an asset nor their 404, and logs nothing', function () use ($server, $assets, $frame, $root): void {
+		$targets = [
+			$frame                            => 200,
+			'/_pdf-viewer/frame/000000000000' => 404,
+			$assets . 'reader/i18n.mjs'       => 200,
+			$assets . 'reader/nope.mjs'       => 404,
+		];
+		foreach ($targets as $target => $status) {
+			$r = $server->request('GET', $target, ['X-Test-Buffer' => '1']);
+			same($status, $r['status'], $target);
+			same($server->request('GET', $target)['body'], $r['body'], $target);
+		}
+		same([], \glob($root . '/app/var/logs/http_err_*'), 'error logs');
+	});
+
 
 	// -- 3. Mount path and case-insensitive routing --------------------------------------
 

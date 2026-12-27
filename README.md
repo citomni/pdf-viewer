@@ -361,14 +361,15 @@ node --test tests/js/*.test.mjs
 The package has no `vendor/`: only apps have one, so `composer install` never runs in the
 package. The `http`, `service` and `verify` suites load citomni/kernel, citomni/http and
 citomni/cli from the directory in `CITOMNI_TEST_VENDOR`, which holds packages as
-`<vendor>/<name>` like an app's `vendor/`, and are skipped without them. In an app that
-installs the package, `php tests/run.php citomni/pdf-viewer` runs the suites with the app's
-packages and sets the variable itself.
+`<vendor>/<name>` like an app's `vendor/`, and are skipped without them. `tests/run.php` hands
+over to the runner of citomni/testing in the same directory, and fails without it. In an app
+that installs the package, `php tests/run.php citomni/pdf-viewer` runs the suites with the
+app's packages and sets the variable itself.
 
 | Suite | Covers |
 |---|---|
 | `tests/bundle` | Generated manifest current and matching the files; publishable paths; routes per depth; config baseline. No Composer needed. |
-| `tests/http` | Frame and asset routes through the real CitOmni HTTP kernel in PHP's built-in server: headers, CSP, 404/405/304, HEAD, traversal attempts, mount path, case-insensitive routing, and the asset exemption with citomni/http's Fetch Metadata policy on (skipped with a citomni/http version without the policy). |
+| `tests/http` | Frame and asset routes through the real CitOmni HTTP kernel in PHP's built-in server: headers, CSP, 404/405/304, HEAD, traversal attempts, mount path, case-insensitive routing, an output buffer that PHP cannot remove, and the asset exemption with citomni/http's Fetch Metadata policy on (skipped with a citomni/http version without the policy). |
 | `tests/service` | `pdfViewer` service: URLs, origin, config mapping, fail-fast validation. |
 | `tests/verify` | `pdf-viewer:verify` through the real CLI kernel. |
 | `tests/js` | Protocol, host validation, the host's inactivity timeout, text rule, stream-iteration shim, PDF.js worker build shape, engine policy, preload allowlist against the manifest (Node.js 22+). |

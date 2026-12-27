@@ -54,15 +54,13 @@ final class FrameController extends BaseController {
 	 */
 	public function frame(string $bundle): never {
 		if ($bundle !== Bundle::KEY) {
-			self::notFound();
+			$this->notFound();
 		}
 
 		$viewer = $this->app->pdfViewer;
 		$html = self::render($viewer->language(), $viewer->assetBaseUrl(), $viewer->readerConfig());
 
-		while (\ob_get_level() > 0) {
-			\ob_end_clean();
-		}
+		$this->app->response->discardOutput();
 		\header_remove('Set-Cookie');
 		\http_response_code(200);
 		\header('Content-Type: text/html; charset=utf-8');
@@ -128,10 +126,8 @@ final class FrameController extends BaseController {
 	 *
 	 * @return never
 	 */
-	private static function notFound(): never {
-		while (\ob_get_level() > 0) {
-			\ob_end_clean();
-		}
+	private function notFound(): never {
+		$this->app->response->discardOutput();
 		\header_remove('Set-Cookie');
 		\http_response_code(404);
 		\header('Content-Type: text/plain; charset=utf-8');

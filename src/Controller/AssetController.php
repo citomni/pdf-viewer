@@ -88,7 +88,7 @@ final class AssetController extends BaseController {
 			}
 		}
 		if ($entry === null) {
-			self::notFound();
+			$this->notFound();
 		}
 
 		[$bytes, $sha] = $entry;
@@ -100,9 +100,7 @@ final class AssetController extends BaseController {
 
 		$etag = '"' . \substr($sha, 0, 32) . '"';
 
-		while (\ob_get_level() > 0) {
-			\ob_end_clean();
-		}
+		$this->app->response->discardOutput();
 		\header_remove('Set-Cookie');
 		\header('Cache-Control: public, max-age=' . self::MAX_AGE . ', immutable');
 		\header('Expires: ' . \gmdate('D, d M Y H:i:s', \time() + self::MAX_AGE) . ' GMT');
@@ -177,10 +175,8 @@ final class AssetController extends BaseController {
 	 *
 	 * @return never
 	 */
-	private static function notFound(): never {
-		while (\ob_get_level() > 0) {
-			\ob_end_clean();
-		}
+	private function notFound(): never {
+		$this->app->response->discardOutput();
 		\header_remove('Set-Cookie');
 		\http_response_code(404);
 		\header('Content-Type: text/plain; charset=utf-8');

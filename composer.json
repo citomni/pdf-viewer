@@ -30,10 +30,11 @@
     },
     "require": {
         "php": "^8.5",
-        "citomni/http": "^1.0.5.6"
+        "citomni/http": "^1.0.6.1"
     },
     "require-dev": {
-        "citomni/cli": "^1.0"
+        "citomni/cli": "^1.0",
+        "citomni/testing": "^1.0@dev"
     },
     "suggest": {
         "citomni/cli": "Provides the pdf-viewer:verify command (checks the installed assets after a deploy)."
